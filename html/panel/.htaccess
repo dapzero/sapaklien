@@ -1,0 +1,14 @@
+# Blokir akses langsung ke file sensitif
+<FilesMatch "\.(db|log|zip|md|sql|env|bak)$">
+    Require all denied
+</FilesMatch>
+
+# Blokir akses langsung ke Adminer dan admin — hanya bisa diakses via index.php
+<FilesMatch "^(ee01f1512b7c1e4b\.php|admin\.php)$">
+    Require all denied
+</FilesMatch>
+
+# Blokir akses langsung ke Adminer dan admin — hanya bisa diakses via index.php
+<FilesMatch "^(ee01f1512b7c1e4b\.php|admin\.php)$">
+    Require all denied
+</FilesMatch>

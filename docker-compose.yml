@@ -1,0 +1,87 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: sapaklien_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpassword}
+      MYSQL_DATABASE: ${DB_NAME:-db_website}
+      MYSQL_USER: ${DB_USER:-sapaklien_user}
+      MYSQL_PASSWORD: ${DB_PASS:-yourpassword}
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - sapaklien_net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  wa-backend:
+    build:
+      context: ./wa-backend
+      dockerfile: Dockerfile
+    container_name: sapaklien_wa
+    restart: unless-stopped
+    env_file: ./wa-backend/.env
+    environment:
+      DB_HOST: db
+    ports:
+      - "3000:3000"
+    volumes:
+      - wa_sessions:/app/sessions
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - sapaklien_net
+
+  tg-backend:
+    build:
+      context: ./tg-backend
+      dockerfile: Dockerfile
+    container_name: sapaklien_tg
+    restart: unless-stopped
+    env_file: ./tg-backend/.env
+    environment:
+      DB_HOST: db
+    ports:
+      - "3001:3001"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - sapaklien_net
+
+  php:
+    image: php:8.2-apache
+    container_name: sapaklien_php
+    restart: unless-stopped
+    volumes:
+      - ./html:/var/www/html
+      - ./html/uploads:/var/www/html/uploads
+    ports:
+      - "80:80"
+    depends_on:
+      - db
+      - wa-backend
+      - tg-backend
+    networks:
+      - sapaklien_net
+    command: >
+      bash -c "
+        docker-php-ext-install pdo pdo_mysql &&
+        curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer &&
+        cd /var/www/html && composer install --no-dev --no-interaction &&
+        apache2-foreground
+      "
+
+volumes:
+  db_data:
+  wa_sessions:
+
+networks:
+  sapaklien_net:
+    driver: bridge

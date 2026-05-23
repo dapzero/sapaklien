@@ -1,0 +1,22 @@
+User-agent: *
+Allow: /
+Disallow: /panel/
+Disallow: /uploads/
+Disallow: /chat.php
+Disallow: /controller.php
+Disallow: /db.php
+Disallow: /mailer.php
+Disallow: /logout.php
+Disallow: /verify-email.php
+Disallow: /forgot-password.php
+Disallow: /reset-password.php
+Disallow: /payment.php
+Disallow: /payment_status.php
+Disallow: /tripay_callback.php
+Disallow: /cron_broadcast.php
+Disallow: /plan_check.php
+Disallow: /app_settings_helper.php
+Disallow: /pricing.php
+Crawl-delay: 5
+
+Sitemap: https://sapaklien.my.id/sitemap.xml

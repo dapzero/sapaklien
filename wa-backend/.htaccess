@@ -1,0 +1,9 @@
+# Blokir akses HTTP langsung ke semua file sensitif
+<FilesMatch "\.(env|json|log|md|sh|key|pem)$">
+    Require all denied
+</FilesMatch>
+
+# Blokir akses ke node_modules dan sessions
+<DirectoryMatch "^/var/www/wa-backend/(node_modules|sessions)/">
+    Require all denied
+</DirectoryMatch>
